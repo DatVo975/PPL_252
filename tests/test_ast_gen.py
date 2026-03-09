@@ -2,7 +2,7 @@
 AST Generation test cases for TyC compiler.
 100 test cases covering all language features.
 """
-
+# VO THANH DAT - 2310717
 import pytest
 from tests.utils import ASTGenerator
 
@@ -10,11 +10,6 @@ from tests.utils import ASTGenerator
 def ast(src: str) -> str:
     """Helper: generate AST string from source."""
     return str(ASTGenerator(src).generate())
-
-
-# ===========================================================================
-# 1. PROGRAM STRUCTURE
-# ===========================================================================
 
 def test_empty_program():
     assert ast("") == "Program([])"
@@ -36,11 +31,6 @@ def test_program_multiple_structs():
     result = ast("struct A { int x; }; struct B { float y; };")
     assert "StructDecl(A" in result
     assert "StructDecl(B" in result
-
-
-# ===========================================================================
-# 2. STRUCT DECLARATIONS
-# ===========================================================================
 
 def test_struct_empty():
     result = ast("struct Empty {};")
@@ -73,11 +63,6 @@ def test_struct_void_member():
     # void is a valid type token in the grammar
     result = ast("struct S { void x; };")
     assert "MemberDecl(VoidType(), x)" in result
-
-
-# ===========================================================================
-# 3. FUNCTION DECLARATIONS
-# ===========================================================================
 
 def test_func_void_no_params():
     assert ast("void main() {}") == "Program([FuncDecl(VoidType(), main, [], BlockStmt([]))])"
@@ -126,11 +111,6 @@ def test_func_body_with_statements():
     assert "VarDecl" in result
     assert "ReturnStmt" in result
 
-
-# ===========================================================================
-# 4. VARIABLE DECLARATIONS
-# ===========================================================================
-
 def test_var_int_no_init():
     result = ast("void f() { int x; }")
     assert "VarDecl(IntType(), x)" in result
@@ -171,11 +151,6 @@ def test_var_multiple_in_block():
     result = ast("void f() { int x; int y; float z; }")
     assert result.count("VarDecl") == 3
 
-
-# ===========================================================================
-# 5. IF STATEMENTS
-# ===========================================================================
-
 def test_if_no_else():
     result = ast("void f() { if (x > 0) return; }")
     assert "IfStmt(if BinaryOp(Identifier(x), >, IntLiteral(0)) then ReturnStmt(return))" in result
@@ -198,11 +173,6 @@ def test_nested_if():
     result = ast("void f() { if (a) { if (b) return 1; } }")
     assert result.count("IfStmt") == 2
 
-
-# ===========================================================================
-# 6. WHILE STATEMENTS
-# ===========================================================================
-
 def test_while_basic():
     result = ast("void f() { while (x > 0) x = x - 1; }")
     assert "WhileStmt(while BinaryOp(Identifier(x), >, IntLiteral(0))" in result
@@ -219,11 +189,6 @@ def test_while_literal_condition():
 def test_nested_while():
     result = ast("void f() { while (a) { while (b) {} } }")
     assert result.count("WhileStmt") == 2
-
-
-# ===========================================================================
-# 7. FOR STATEMENTS
-# ===========================================================================
 
 def test_for_basic():
     result = ast("void f() { for (int i = 0; i < 10; i++) {} }")
@@ -244,11 +209,6 @@ def test_for_with_body():
 def test_for_prefix_update():
     result = ast("void f() { for (int i = 0; i < 5; ++i) {} }")
     assert "PrefixOp(++Identifier(i))" in result
-
-
-# ===========================================================================
-# 8. SWITCH STATEMENTS
-# ===========================================================================
 
 def test_switch_single_case():
     result = ast("void f() { switch (x) { case 1: break; } }")
@@ -273,11 +233,6 @@ def test_switch_case_with_statements():
     assert "CaseStmt" in result
     assert "VarDecl" in result
 
-
-# ===========================================================================
-# 9. RETURN / BREAK / CONTINUE
-# ===========================================================================
-
 def test_return_void():
     result = ast("void f() { return; }")
     assert "ReturnStmt(return)" in result
@@ -297,11 +252,6 @@ def test_break_stmt():
 def test_continue_stmt():
     result = ast("void f() { while (1) { continue; } }")
     assert "ContinueStmt()" in result
-
-
-# ===========================================================================
-# 10. EXPRESSIONS — ARITHMETIC BINARY OPS
-# ===========================================================================
 
 def test_add():
     result = ast("void f() { int x = a + b; }")
@@ -334,11 +284,6 @@ def test_precedence_mul_over_add():
 def test_precedence_paren_overrides():
     result = ast("void f() { int x = (a + b) * c; }")
     assert "BinaryOp(BinaryOp(Identifier(a), +, Identifier(b)), *, Identifier(c))" in result
-
-
-# ===========================================================================
-# 11. EXPRESSIONS — COMPARISON & LOGICAL
-# ===========================================================================
 
 def test_less_than():
     result = ast("void f() { int x = a < b; }")
@@ -380,11 +325,6 @@ def test_and_before_or():
     result = ast("void f() { int x = a && b || c; }")
     assert "BinaryOp(BinaryOp(Identifier(a), &&, Identifier(b)), ||, Identifier(c))" in result
 
-
-# ===========================================================================
-# 12. EXPRESSIONS — UNARY / PREFIX / POSTFIX
-# ===========================================================================
-
 def test_prefix_increment():
     result = ast("void f() { ++x; }")
     assert "PrefixOp(++Identifier(x))" in result
@@ -413,11 +353,6 @@ def test_chained_prefix():
     result = ast("void f() { int x = -(-a); }")
     assert "PrefixOp(-PrefixOp(-Identifier(a)))" in result
 
-
-# ===========================================================================
-# 13. EXPRESSIONS — ASSIGNMENT
-# ===========================================================================
-
 def test_simple_assignment():
     result = ast("void f() { x = 5; }")
     assert "AssignExpr(Identifier(x) = IntLiteral(5))" in result
@@ -434,11 +369,6 @@ def test_assignment_with_expr():
     result = ast("void f() { x = a + b; }")
     assert "AssignExpr(Identifier(x) = BinaryOp(Identifier(a), +, Identifier(b)))" in result
 
-
-# ===========================================================================
-# 14. EXPRESSIONS — MEMBER ACCESS
-# ===========================================================================
-
 def test_member_access_simple():
     result = ast("void f() { int x = p.x; }")
     assert "MemberAccess(Identifier(p).x)" in result
@@ -454,11 +384,6 @@ def test_member_access_assign():
 def test_member_access_in_call():
     result = ast("void f() { printInt(p.x); }")
     assert "MemberAccess(Identifier(p).x)" in result
-
-
-# ===========================================================================
-# 15. FUNCTION CALLS
-# ===========================================================================
 
 def test_user_func_call_no_args():
     result = ast("void f() { g(); }")
@@ -505,11 +430,6 @@ def test_func_call_as_expression():
     result = ast("void f() { int x = add(a, b) + 1; }")
     assert "FuncCall(add, [Identifier(a), Identifier(b)])" in result
 
-
-# ===========================================================================
-# 16. LITERALS
-# ===========================================================================
-
 def test_int_literal_zero():
     result = ast("void f() { int x = 0; }")
     assert "IntLiteral(0)" in result
@@ -550,11 +470,6 @@ def test_struct_literal_nested():
     result = ast("void f() { T x = {{1, 2}, 3}; }")
     assert "StructLiteral({StructLiteral({IntLiteral(1), IntLiteral(2)}), IntLiteral(3)})" in result
 
-
-# ===========================================================================
-# 17. TYPES
-# ===========================================================================
-
 def test_type_int():
     result = ast("int f() {}")
     assert "IntType()" in result
@@ -578,11 +493,6 @@ def test_type_auto_as_return():
 def test_type_struct_named():
     result = ast("MyStruct f() {}")
     assert "StructType(MyStruct)" in result
-
-
-# ===========================================================================
-# 18. COMPLEX / NESTED CASES
-# ===========================================================================
 
 def test_fibonacci_like():
     src = """
